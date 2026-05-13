@@ -61,13 +61,19 @@ pip install -r requirements.txt
 export ANTHROPIC_API_KEY="your-key"   # console.anthropic.com
 ```
 
-**3a. CLI demo** — runs four sample tickets end-to-end
+**3a. Web UI** — Streamlit interface with example tickets and color-coded results
+
+```bash
+streamlit run app.py
+```
+
+**3b. CLI demo** — runs four sample tickets end-to-end
 
 ```bash
 python3 main.py
 ```
 
-**3b. REST API** — production-style HTTP server
+**3c. REST API** — production-style HTTP server
 
 ```bash
 python3 api.py
@@ -102,8 +108,9 @@ Single prompt → structured JSON. Deterministic output format enforced in the p
 ```
 ai-cs-triage/
 ├── main.py          # Core logic — process_ticket(message) -> dict
+├── app.py           # Streamlit UI — example tickets, color-coded priority results
 ├── api.py           # HTTP server — POST /triage, GET /health
-├── requirements.txt # anthropic
+├── requirements.txt # anthropic, streamlit
 └── Procfile         # Railway / Heroku deployment
 ```
 
@@ -112,7 +119,8 @@ ai-cs-triage/
 ## Tech Stack
 
 - **Claude API** (Anthropic) — `claude-haiku-4-5` for low-latency, cost-efficient structured output
-- **Python standard library** — no Flask, no FastAPI, zero framework overhead
+- **Streamlit** — interactive UI with clickable example tickets and color-coded priority badges
+- **Python standard library** — REST API with no Flask, no FastAPI overhead
 - **Railway-ready** — `Procfile` + `PORT` env var, deploy in one command
 
 ---
