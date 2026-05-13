@@ -62,16 +62,17 @@ Support message:
 
 def main():
     sample_tickets = [
-        "Hi, I was charged twice for my subscription this month. "
-        "I see two charges of $29.99 on my credit card statement from the 3rd. Please help!",
+        "I was charged twice for the same transfer — £150 left my account on the 3rd and again "
+        "on the 4th for the exact same payment to my landlord. Please refund the duplicate immediately.",
 
-        "The export to PDF button on the dashboard does nothing when I click it. "
-        "I'm using Chrome 124 on Windows 11. This used to work last week.",
+        "My card was declined three times at the supermarket even though I have money in my account. "
+        "It's embarrassing and I need this fixed today — I rely on this card for everything.",
 
-        "It would be really useful if you could add dark mode to the app. "
-        "My eyes get tired at night and a lot of apps support this now.",
+        "I sent £800 to my family in Turkey four days ago and it still hasn't arrived. "
+        "The app shows it as 'processing'. What's happening? Can you cancel it and refund me?",
 
-        "I can't log in at all — it says 'invalid session' every time even after resetting my password.",
+        "My account has been frozen with no explanation. I have direct debits coming out this week "
+        "and I can't access any of my money. I need this escalated urgently.",
     ]
 
     print("=" * 60)
