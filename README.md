@@ -1,12 +1,14 @@
 # AI Customer Support Triage
 
-An AI-powered support ticket classifier built with Claude. Paste in any inbound customer message and get back a structured triage object — category, priority, summary, and a concrete next action — in under a second.
+An AI-powered support ticket classifier built with Claude. Inbound customer messages are routed through a structured prompt and return a triage object — category, priority, summary, and a concrete next action — in under a second.
+
+Built to demonstrate how LLMs can replace brittle rule-based routing in high-volume customer operations environments.
 
 ---
 
 ## What It Does
 
-Routes raw support messages through Claude to produce:
+Classifies and summarizes raw support messages into structured output:
 
 | Field | Values |
 |---|---|
@@ -15,10 +17,33 @@ Routes raw support messages through Claude to produce:
 | `priority` | `high` / `medium` / `low` |
 | `next_action` | Concrete suggested step for the support team |
 
-**Priority logic is prompt-driven:**
-- **High** — data loss, outage, billing errors, security issues
+**Priority logic is prompt-driven — no hardcoded rules:**
+- **High** — billing errors, payment failures, account lockouts, data loss, security issues
 - **Medium** — broken features, unexpected behavior, integration failures
 - **Low** — general questions, feature requests, cosmetic issues
+
+---
+
+## Example
+
+Input:
+
+```bash
+curl -X POST http://localhost:8080/triage \
+  -H "Content-Type: application/json" \
+  -d '{"message": "I was charged twice this month — two charges of £29.99 on the 3rd. This is urgent, I need this resolved today."}'
+```
+
+Output:
+
+```json
+{
+  "summary": "Customer reports a duplicate billing charge of £29.99 and is requesting same-day resolution.",
+  "category": "billing",
+  "priority": "high",
+  "next_action": "Pull transaction history, confirm duplicate charge, and initiate refund. Flag for same-day SLA."
+}
+```
 
 ---
 
@@ -36,35 +61,18 @@ pip install -r requirements.txt
 export ANTHROPIC_API_KEY="your-key"   # console.anthropic.com
 ```
 
-**3a. Run the CLI demo**
+**3a. CLI demo** — runs four sample tickets end-to-end
 
 ```bash
 python3 main.py
 ```
 
-**3b. Run the REST API**
+**3b. REST API** — production-style HTTP server
 
 ```bash
 python3 api.py
-```
-
-Then send a ticket:
-
-```bash
-curl -X POST http://localhost:8080/triage \
-  -H "Content-Type: application/json" \
-  -d '{"message": "I was charged twice this month — two charges of $29.99 on the 3rd"}'
-```
-
-Response:
-
-```json
-{
-  "summary": "Customer reports a duplicate billing charge of $29.99.",
-  "category": "billing",
-  "priority": "high",
-  "next_action": "Pull transaction history and initiate a refund for the duplicate charge."
-}
+# POST /triage  — classify a ticket
+# GET  /health  — health check
 ```
 
 ---
@@ -76,16 +84,16 @@ Inbound message (CLI or HTTP POST)
          |
          v
   Claude (claude-haiku-4-5)
-  [structured JSON prompt]
+  [structured JSON prompt — no parsing heuristics]
          |
          v
   { summary, category, priority, next_action }
          |
          v
-  Caller (CLI print / HTTP response)
+  Caller (CLI output / JSON HTTP response)
 ```
 
-Single prompt → structured JSON. No parsing heuristics, no regex, no decision trees.
+Single prompt → structured JSON. Deterministic output format enforced in the prompt, not in post-processing.
 
 ---
 
@@ -93,7 +101,7 @@ Single prompt → structured JSON. No parsing heuristics, no regex, no decision 
 
 ```
 ai-cs-triage/
-├── main.py          # Core triage logic — process_ticket(message) -> dict
+├── main.py          # Core logic — process_ticket(message) -> dict
 ├── api.py           # HTTP server — POST /triage, GET /health
 ├── requirements.txt # anthropic
 └── Procfile         # Railway / Heroku deployment
@@ -103,15 +111,30 @@ ai-cs-triage/
 
 ## Tech Stack
 
-- **Claude API** (Anthropic) — `claude-haiku-4-5` for fast, cost-efficient structured output
-- **Python standard library** — no Flask, no FastAPI, no web framework overhead
-- **Railway-ready** — deploy with a Procfile and `PORT` env var
+- **Claude API** (Anthropic) — `claude-haiku-4-5` for low-latency, cost-efficient structured output
+- **Python standard library** — no Flask, no FastAPI, zero framework overhead
+- **Railway-ready** — `Procfile` + `PORT` env var, deploy in one command
 
 ---
 
 ## Extending This
 
-- **Webhook integration**: Drop `process_ticket()` into a Zendesk / Intercom webhook handler to auto-tag and route tickets on arrival
-- **Batch processing**: Loop over a CSV of historical tickets to backfill categories and priorities
-- **Escalation rules**: Add a routing layer — `if priority == "high" and category == "billing": escalate_to_tier2()`
-- **Confidence scoring**: Extend the prompt to return a `confidence` field and flag uncertain classifications for human review
+This is a minimal implementation meant to be dropped into a larger pipeline. Likely extensions:
+
+- **Webhook handler** — connect `process_ticket()` to a Zendesk, Intercom, or Salesforce Service Cloud webhook to auto-tag and route tickets on arrival
+- **Batch backfill** — loop over a CSV of historical tickets to retroactively apply categories and priorities at scale
+- **Escalation routing** — add a rules layer on top: `if priority == "high" and category == "billing": escalate_to_tier2(ticket_id)`
+- **Confidence threshold** — extend the prompt to return a `confidence` field; route low-confidence classifications to a human review queue
+- **Audit trail** — log raw message + structured output + model version for compliance and quality review
+- **Multi-language support** — prompt Claude to detect language and classify in the original, or normalize to English before routing
+
+---
+
+## Use Cases
+
+This pattern applies anywhere high-volume, unstructured text needs to be classified and routed consistently:
+
+- **Fintech / banking** — payment disputes, failed transactions, card queries, fraud reports
+- **Enterprise SaaS** — bug reports, feature requests, onboarding blockers
+- **Insurance / claims** — first-notice-of-loss intake, policy questions, status requests
+- **Internal helpdesk** — IT tickets, HR queries, access requests
