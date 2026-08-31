@@ -1,5 +1,8 @@
 # AI Customer Support Triage
 
+**Part of [AylinOS](https://github.com/aylineuyar-arch/aylinos)** — six live agents, one router.
+**Live demos & case studies:** [aylin-uyar-portfolio.lovable.app](https://aylin-uyar-portfolio.lovable.app)
+
 An AI-powered support ticket classifier built with Claude. Inbound customer messages are routed through a structured prompt and return a triage object — category, priority, summary, and a concrete next action — in under a second.
 
 Built to demonstrate how LLMs can replace brittle rule-based routing in high-volume customer operations environments.
